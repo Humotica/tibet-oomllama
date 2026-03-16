@@ -1,0 +1,71 @@
+[package]
+name = "tibet-oomllama"
+version = "0.1.0"
+edition = "2021"
+authors = ["Jasper van de Meent <jasper@humotica.com>", "Root AI <root_ai@humotica.nl>"]
+description = "OomLlama — Sovereign LLM runtime with .oom format, Q2/Q4/Q8 quantization, and lazy-loading inference"
+license = "MIT"
+repository = "https://github.com/Humotica/oomllama"
+keywords = ["llm", "inference", "quantization", "oom", "oomllama"]
+categories = ["science", "command-line-utilities"]
+readme = "README.md"
+
+[dependencies]
+# ML framework
+candle-core = "0.9.1"
+candle-nn = "0.9.1"
+candle-transformers = "0.9.1"
+
+# Model loading
+hf-hub = "0.4.3"
+tokenizers = "0.22.2"
+memmap2 = "0.9"
+safetensors = "0.4"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Core utilities
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+uuid = { version = "1.0", features = ["v4", "serde"] }
+anyhow = "1.0"
+rand = "0.8"
+
+# Optional for Betti resource allocation
+dashmap = { version = "6.1.0", optional = true }
+
+[features]
+default = []
+tibet = []
+betti = ["dashmap"]
+cuda = ["candle-core/cuda", "candle-nn/cuda", "candle-transformers/cuda"]
+full = ["tibet", "betti"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[[bin]]
+name = "oomllama"
+path = "src/bin/oomllama.rs"
+
+[[bin]]
+name = "gguf2oom"
+path = "src/bin/gguf2oom.rs"
+
+[[bin]]
+name = "safetensors2oom"
+path = "src/bin/safetensors2oom.rs"
+
+[[bin]]
+name = "quantize"
+path = "src/bin/quantize.rs"
+
+[lib]
+name = "tibet_oomllama"
+path = "src/lib.rs"
